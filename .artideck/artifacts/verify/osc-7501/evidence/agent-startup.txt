@@ -1,0 +1,9 @@
+2026-12-06T02:37:04Z
+1.7.0
+codex-cli 0.171.0
+2.1.330 (Claude Code)
+window|pane_program_state|pane_program_name|pane_dead
+zsh|||0
+pi|idle|pi|0
+codex|||0
+claude|||0

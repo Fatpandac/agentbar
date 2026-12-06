@@ -1,0 +1,20 @@
+<verify title="OSC 7501 迁移验证">
+  <p>验证使用隔离的 tmux socket 和本地 v0.4.0 构建；未改动系统 tmux、用户配置或发布版本。Rust 单测 1 项、release 构建、Clippy、Shell 语法检查均通过。</p>
+  <claim id="aggregation" judge="agent" from="macOS arm64 · agentbar v0.4.0 · tmux next-3.9 (11227a8)" capturedAt="2026-12-06T02:36:36Z">
+    <title>tmux 栏位从 OSC 7501 取状态</title>
+    <result>真实 tmux 中验证了状态优先级、不同 session/window 的隔离、无状态、清除和选中颜色。</result>
+    <output src="evidence/aggregation.txt"/>
+  </claim>
+  <claim id="forward" judge="agent" from="macOS arm64 · agentbar v0.4.0 · tmux next-3.9 (11227a8)" capturedAt="2026-12-06T02:37:04Z">
+    <title>tmux 只向支持协议的客户端转发活动 pane 状态</title>
+    <result>测试 PTY 捕获到活动 pane 的状态；后台 pane 和不支持协议的客户端不收到状态。TPM 重载、上下栏渲染和三个切换键都正常。</result>
+    <output src="evidence/pty.txt"/>
+  </claim>
+  <claim id="pi-startup" judge="agent" from="macOS arm64 · agentbar v0.4.0 · tmux next-3.9 (11227a8)" capturedAt="2026-12-06T02:37:04Z">
+    <title>Pi 交互启动上报空闲</title>
+    <result>Pi 1.7.0 在隔离、离线启动时真实上报了 idle。</result>
+    <output src="evidence/agent-startup.txt"/>
+  </claim>
+  <gap id="agent-turns"><title>登录后的实际 agent 任务</title><why>隔离的未登录启动中，Claude Code 2.1.330 和 Codex 0.171.0 没有填写根状态；Pi 只观察到启动时的 idle。</why><needs>在允许调用模型的专用账号中，验证三者的任务启动、等待和完成状态。</needs></gap>
+  <gap id="terminal-ui"><title>真实终端的状态呈现</title><why>外发在测试 PTY 上验证，未验证实际终端 App 如何呈现。</why><needs>如要承诺特定终端的通知或 UI，再单独验证对应终端版本。</needs></gap>
+</verify>

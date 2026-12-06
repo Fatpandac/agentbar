@@ -1,7 +1,8 @@
 # agentbar
 
-tmux 顶部 session tab 栏（带该 session 的 agent 状态聚合），并在底部状态栏每个 window 旁显示该 window 下 AI agent（claude / codex / pi）的实时状态。
-状态判定解析各 agent 的 session JSONL 日志（思路来自 [opensessions](https://github.com/ataraxy-labs/opensessions)），不依赖 CPU 采样。
+tmux 顶部显示 session tab，底部在每个 window 旁显示 agent 状态。插件使用 tmux 的 `pane_program_state` 聚合 [OSC 7501](https://www.superlogical.com/rex/docs/build/program-status) 根状态，不读取 agent 日志。
+
+使用会发送 OSC 7501 的 Claude Code、Codex 或 Pi 交互版本。未上报状态的 pane 不显示标记；同组优先级为等待 > 运行 > 空闲。
 
 顶部 session tab 用整个背景颜色表示状态：
 
@@ -15,12 +16,10 @@ tmux 顶部 session tab 栏（带该 session 的 agent 状态聚合），并在�
 
 - 🔔 agent 在等你确认/输入
 - ⚡ agent 正在干活
-- 💤 agent 已完成/空闲
-- 无标记：该 window 没开 agent
+- 💤 agent 空闲、已完成或已因错误停止
+- 无标记：该 window 没有上报状态的 pane
 
-agent 状态跳变为「执行结束」或「等待输入」时会发系统通知，内容包含具体位置，如 `pi 在 work:2.1 执行结束`（session:window.pane）。仅在有客户端 attach 时生效。
-
-macOS 上装了 [terminal-notifier](https://github.com/julienXX/terminal-notifier)（`brew install terminal-notifier`）时，**点击通知可直接跳到对应的 tmux window/pane**；未安装则退回 osascript（不可点击）。Linux 用 notify-send。
+tmux 会自动把**当前活动 pane** 的根状态转发给声明支持 OSC 7501 的外层终端（如 Rex），无需启用 `allow-passthrough`。后台 pane 仍计入栏位，但不会转发给外层终端。是否展示状态或弹出通知由终端决定；插件不再发送系统通知或提供点击跳转。
 
 ## 安装（TPM）
 
@@ -67,5 +66,5 @@ set -g @agentbar_bg '#2e3b4e'
 
 ## 要求
 
-- tmux >= 3.0（pane-border-format 支持 `#()`）
+- agent 状态需要同时支持 OSC 7501 接收和转发的 tmux 构建（已在上游 `next-3.9` 验证；tmux 3.8 不支持 agent 状态）。
 - 需保持较高刷新率：`set -g status-interval 1`

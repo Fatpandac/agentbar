@@ -1,0 +1,3 @@
+2026-12-06T02:36:36Z
+tmux next-3.9
+PASS: OSC 7501 window/session aggregation, no report, clear and selected tab

@@ -42,7 +42,8 @@ tmux set -g pane-border-status top
 tmux set -g pane-border-format \
   "#{?#{&&:#{pane_at_top},#{pane_at_left}},#[bg=$bg]#($BIN '#{session_name}'),}"
 
-# 底部 window 旁显示该 window 下 agent 的运行状态（重复加载不重复追加）
+# 底部 window 状态来自 tmux 的 OSC 7501 根记录；tmux 负责向兼容终端转发。
+# 重复加载不重复追加。
 if ! tmux show -gqv window-status-format | grep -q agentbar; then
   tmux set -ga window-status-format         "#($BIN win '#{window_id}')"
   tmux set -ga window-status-current-format "#($BIN win '#{window_id}')"

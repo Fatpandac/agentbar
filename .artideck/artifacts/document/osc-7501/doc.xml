@@ -1,0 +1,28 @@
+<doc>
+  <h1 id="Vs73cg4k">agentbar：迁移到 OSC 7501</h1>
+  <p id="lMbqw_kj">你已确认两端都改：agentbar 不再读 Claude、Codex、Pi 的 JSONL 日志来猜状态；外层终端也用 OSC 7501 接收状态，不再由 agentbar 调用系统通知命令。</p>
+  <h2 id="vEb50PS7">建议方案：复用 tmux 原生支持</h2>
+  <ol id="IXoCVCZp">
+    <li>Claude、Codex、Pi 向各自的 pane 报告 OSC 7501。agentbar 从 tmux 的 <code>pane_program_state</code> 取状态，不自行解析转义序列，也不扫描日志或进程。只接收 tmux 已支持的根记录；未报告状态的 pane 不显示标记。</li>
+    <li>保留当前顶栏、底栏和切换键。以 pane 状态聚合：<code>blocked</code> 为黄底或 🔔，<code>working</code> 为青底或 ⚡，<code>idle</code>、<code>done</code> 和 <code>error</code> 沿用空闲样式或 💤；同组优先级仍为等待 &gt; 运行 &gt; 空闲。</li>
+    <li>外发复用 tmux 原生转发：只向响应能力探测的终端转发当前活动 pane 的根状态。移除 <code>terminal-notifier</code>、<code>osascript</code>、<code>notify-send</code> 和点击跳转回调；不直写客户端 TTY，不开启 passthrough，不添加旧协议回退。</li>
+  </ol>
+  <h2 id="KsYensWU">兼容性与行为变化</h2>
+  <ul id="JmkTLM6c">
+    <li><b>需要升级 tmux。</b>在本机隔离 socket 上，给 tmux 3.8 的 pane 写入 <code>state=working:app=pi</code> 后，实测 <code>pane_program_state</code> 和 <code>pane_program_name</code> 都为空。tmux 上游开发版已有接收和转发，两者都是上线前置条件。</li>
+    <li><b>后台 pane 仍参与栏位聚合，但外层终端收不到后台状态变化。</b>OSC 7501 是状态协议，不保证系统弹窗，也没有原先点击通知跳到 pane 的能力。Rex 等支持终端如何呈现，由终端决定。</li>
+    <li>Claude、Codex、Pi 必须使用支持并实际发出 OSC 7501 的版本和交互模式。旧版或不发报告的模式不再通过日志兜底。</li>
+  </ul>
+  <h2 id="MVTRtIFq">验收</h2>
+  <p id="boXhDcT8">用含 OSC 7501 的 tmux 构建和隔离 socket 注入报告，验证顶栏和底栏聚合、清除、空状态及切换键。用响应能力探测的终端或测试 PTY 捕获外发报告，验证仅转发活动 pane，未声明支持的客户端不接收。按各 agent 的实际交互模式验证上报；未实测的组合明确标出。更新 README、TPM 最低要求和二进制版本，保持旧二进制不会被静默复用。</p>
+  <p id="EdwbcUrK">参考：<a href="https://www.superlogical.com/rex/docs/build/program-status">OSC 7501 规范</a>；<a href="https://github.com/tmux/tmux/issues/5713">tmux 原生接收</a>；<a href="https://github.com/tmux/tmux/issues/5889">tmux 原生转发</a>。</p>
+  <p id="5r35lScf">是否按上面方案实现（升级 tmux，后台状态保留在栏位，但不再保证系统通知和点击跳转）？ <ask id="approve"><option value="approve">同意，开始实现</option><option value="revise">需要调整，请在文档里说明</option></ask></p>
+  <h2 id="j9u66hDF">实现结论</h2>
+  <p id="n_Lq8BPa"><ref verify="osc-7501" to="5t4gaxXj6CzXU8s8U7WVy" /></p>
+  <ul id="FANQUiCo">
+    <li>未偏离方案：状态接收与转发由 tmux 处理，agentbar 只聚合根状态。</li>
+    <li>兼容性：旧版 tmux 不拦截插件启动，仍可切换 session，但不会显示 agent 状态。</li>
+    <li>验证时使用隔离的 tmux next-3.9；底栏刷新使用 README 要求的 1 秒间隔。Pi 已实测启动上报，真实任务与终端 App 展示的缺口见报告。</li>
+  </ul>
+</doc>
+

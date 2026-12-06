@@ -1,0 +1,7 @@
+2026-12-06T02:37:04Z
+tmux next-3.9
+PASS: TPM plugin loads with v0.4.0 binary; reloading does not duplicate marks
+PASS: actual pane border renders the session tabs
+PASS: actual window status renders the working mark
+PASS: active pane forwarded; inactive pane and unsupported client receive no status update
+PASS: prefix+Tab, repeat Shift+Tab and Alt+2 switch sessions; new active status is forwarded
