@@ -1,4 +1,4 @@
-2026-12-06T02:37:04Z
+2026-12-06T02:51:48Z
 tmux next-3.9
 PASS: TPM plugin loads with v0.4.0 binary; reloading does not duplicate marks
 PASS: actual pane border renders the session tabs

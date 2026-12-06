@@ -39,7 +39,8 @@ report "$beta" error
 expect ' 🔔' "$("$bin" win "$alpha_win")"
 expect ' 💤' "$("$bin" win "$beta_win")"
 expect '' "$("$bin" win "$other_win")"
-expect '#[fg=black,bg=#E5C07B] 1│alpha #[default]─#[fg=white,bg=colour238] 2│beta #[default]─' "$("$bin" alpha)"
+expect '#[fg=black,bg=green,bold] 1│alpha #[default]─#[fg=white,bg=colour238] 2│beta #[default]─' "$("$bin" alpha)"
+expect '#[fg=black,bg=#E5C07B] 1│alpha #[default]─#[fg=black,bg=green,bold] 2│beta #[default]─' "$("$bin" beta)"
 
 report "$second" clear
 expect ' ⚡' "$("$bin" win "$alpha_win")"

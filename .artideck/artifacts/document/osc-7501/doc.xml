@@ -20,7 +20,8 @@
   <h2 id="j9u66hDF">实现结论</h2>
   <p id="n_Lq8BPa"><ref verify="osc-7501" to="5t4gaxXj6CzXU8s8U7WVy" /></p>
   <ul id="FANQUiCo">
-    <li>未偏离方案：状态接收与转发由 tmux 处理，agentbar 只聚合根状态。</li>
+    <li>状态接收与转发由 tmux 处理，agentbar 只聚合根状态。</li>
+    <li>发布时保留远端 v0.3.5 的显示规则：当前 session 始终绿色，其他 session 按 OSC 7501 状态着色；底栏继续显示当前 window 的状态。</li>
     <li>兼容性：旧版 tmux 不拦截插件启动，仍可切换 session，但不会显示 agent 状态。</li>
     <li>验证时使用隔离的 tmux next-3.9；底栏刷新使用 README 要求的 1 秒间隔。Pi 已实测启动上报，真实任务与终端 App 展示的缺口见报告。</li>
   </ul>

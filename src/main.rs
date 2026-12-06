@@ -117,10 +117,12 @@ fn tmux_sessions() -> Option<Vec<String>> {
 }
 
 fn tab_style(status: Option<Status>, current: bool) -> &'static str {
+    if current {
+        return "#[fg=black,bg=green,bold]";
+    }
     match status {
         Some(Status::Waiting) => "#[fg=black,bg=#E5C07B]",
         Some(Status::Running) => "#[fg=black,bg=#56B6C2]",
-        _ if current => "#[fg=black,bg=green,bold]",
         _ => "#[fg=white,bg=colour238]",
     }
 }
@@ -170,14 +172,9 @@ mod tests {
             "#[fg=white,bg=colour238]"
         );
         assert_eq!(tab_style(None, false), "#[fg=white,bg=colour238]");
-        assert_eq!(
-            tab_style(Some(Status::Running), true),
-            "#[fg=black,bg=#56B6C2]"
-        );
-        assert_eq!(
-            tab_style(Some(Status::Done), true),
-            "#[fg=black,bg=green,bold]"
-        );
+        for status in [Status::Running, Status::Waiting, Status::Done] {
+            assert_eq!(tab_style(Some(status), true), "#[fg=black,bg=green,bold]");
+        }
         assert_eq!(tab_style(None, true), "#[fg=black,bg=green,bold]");
     }
 }
